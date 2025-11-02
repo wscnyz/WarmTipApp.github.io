@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示</title>
+    <style>
+        body {
+            font-family: "微软雅黑", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            margin-top: 50px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .tip-window {
+            position: absolute;
+            width: 250px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            font-size: 16px;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        .info {
+            margin-top: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>温馨提示</h1>
+    <button onclick="createWindows()">点击开始</button>
+    <p class="info">提示：按空格键可以关闭所有窗口</p>
+</div>
+
+<script>
+    const tips = [
+        "多喝水哦~", "保持微笑呀", "每天都要元气满满",
+        "记得按时吃饭", "保持好心情", "好好爱自己",
+        "梦想成真", "期待下一次见面",
+        "顺顺利利", "早点休息", "愿所有烦恼都消失",
+        "别熬夜", "今天过得开心嘛", "天冷了，记得多穿衣服"
+    ];
+
+    const bgColors = [
+        "rgb(255, 182, 193)",
+        "rgb(135, 206, 235)",
+        "rgb(144, 238, 144)",
+        "rgb(230, 230, 250)",
+        "rgb(255, 255, 224)",
+        "rgb(221, 160, 221)",
+        "rgb(255, 127, 80)",
+        "rgb(255, 228, 196)",
+        "rgb(127, 255, 212)",
+        "rgb(255, 228, 225)",
+        "rgb(240, 255, 240)",
+        "rgb(255, 240, 245)",
+        "rgb(253, 245, 230)"
+    ];
+
+    const windows = [];
+
+    // 监听空格键关闭所有窗口
+    document.addEventListener('keydown', function(e) {
+        if (e.code === 'Space') {
+            closeAllWindows();
+        }
+    });
+
+    function createWindows() {
+        // 先关闭已有的窗口
+        closeAllWindows();
+
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+
+        // 创建300个窗口，每100ms创建一个
+        for (let i = 0; i < 200; i++) {
+            setTimeout(() => {
+                createSingleWindow(screenWidth, screenHeight);
+            }, i * 100);
+        }
+    }
+
+    function createSingleWindow(screenWidth, screenHeight) {
+        const window = document.createElement('div');
+        window.className = 'tip-window';
+
+        // 随机位置
+        const windowWidth = 250;
+        const windowHeight = 80;
+        const x = Math.floor(Math.random() * (screenWidth - windowWidth));
+        const y = Math.floor(Math.random() * (screenHeight - windowHeight));
+
+        window.style.left = `${x}px`;
+        window.style.top = `${y}px`;
+
+        // 随机提示文字和背景色
+        const tip = tips[Math.floor(Math.random() * tips.length)];
+        const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+
+        window.textContent = tip;
+        window.style.backgroundColor = bgColor;
+
+        // 添加拖拽功能
+        makeDraggable(window);
+
+        document.body.appendChild(window);
+        windows.push(window);
+    }
+
+    function makeDraggable(element) {
+        let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+        element.onmousedown = dragMouseDown;
+
+        function dragMouseDown(e) {
+            e = e || window.event;
+            e.preventDefault();
+            // 获取鼠标初始位置
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+            document.onmouseup = closeDragElement;
+            // 当鼠标移动时调用elementDrag函数
+            document.onmousemove = elementDrag;
+        }
+
+        function elementDrag(e) {
+            e = e || window.event;
+            e.preventDefault();
+            // 计算新的位置
+            pos1 = pos3 - e.clientX;
+            pos2 = pos4 - e.clientY;
+            pos3 = e.clientX;
+            pos4 = e.clientY;
+            // 设置元素新的位置
+            element.style.top = (element.offsetTop - pos2) + "px";
+            element.style.left = (element.offsetLeft - pos1) + "px";
+        }
+
+        function closeDragElement() {
+            // 停止移动
+            document.onmouseup = null;
+            document.onmousemove = null;
+        }
+    }
+
+    function closeAllWindows() {
+        while (windows.length > 0) {
+            const window = windows.pop();
+            if (window && window.parentNode) {
+                window.parentNode.removeChild(window);
+            }
+        }
+    }
+</script>
+</body>
+</html>
